@@ -11,6 +11,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from app.core.config import settings
+from app.core.database import engine
 from app.core.exceptions import register_exception_handlers
 from app.core.logging_config import setup_logging
 from app.core.middleware import CorrelationIDMiddleware
@@ -18,9 +19,10 @@ from app.modules.auth import router as auth_router
 from app.modules.health import router as health_router
 from app.modules.user.router import router as user_router
 from app.security import limiter
+from app.security.refresh import _get_redis
 
 API_PREFIX = "/v1"
-    
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     setup_logging(settings.DEBUG)
@@ -30,7 +32,11 @@ async def lifespan(_app: FastAPI):
             traces_sample_rate=0.2,
             environment="production" if not settings.DEBUG else "development",
         )
+    async with engine.connect():
+        pass
+    await _get_redis().ping()
     yield
+    await _get_redis().aclose()
 
 
 app = FastAPI(

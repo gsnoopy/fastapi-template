@@ -2,7 +2,7 @@ import os
 
 os.environ["SENTRY_DSN"] = ""  # desabilita Sentry em testes
 
-import fakeredis
+import fakeredis.aioredis
 import pytest
 import pytest_asyncio
 from fastapi.testclient import TestClient
@@ -26,7 +26,7 @@ TestAsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 @pytest.fixture(autouse=True)
 def fake_redis():
-    fake = fakeredis.FakeRedis(decode_responses=True)
+    fake = fakeredis.aioredis.FakeRedis(decode_responses=True)
     refresh_module._client = fake
     yield fake
     refresh_module._client = None

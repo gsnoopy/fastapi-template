@@ -18,8 +18,11 @@ def get_service(db: AsyncSession = Depends(get_db)) -> UserService:
 
 
 @router.get("/me", response_model=UserResponse)
-async def get_me(current_user: User = Depends(get_current_user)):
-    return current_user
+async def get_me(
+    current_user: User = Depends(get_current_user),
+    service: UserService = Depends(get_service),
+):
+    return await service.get_by_id(current_user.id)
 
 
 @router.get("", response_model=PaginatedUsers)
