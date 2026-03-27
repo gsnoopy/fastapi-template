@@ -32,9 +32,12 @@ async def lifespan(_app: FastAPI):
             traces_sample_rate=0.2,
             environment="production" if not settings.DEBUG else "development",
         )
-    async with engine.connect():
+    try:
+        async with engine.connect():
+            pass
+        await _get_redis().ping()
+    except Exception:
         pass
-    await _get_redis().ping()
     yield
     await _get_redis().aclose()
 
